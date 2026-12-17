@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+/*
+ * NET design tokens.
+ * Theme: light, cool paper canvas, navy ink, ONE accent (the logo teal #2993A5).
+ * Shape rule: big surfaces 32px, cards 24px, inner tiles 14px, interactive = pill.
+ * Dark "ink panels" (expertise, footer) are contained cards inside the light
+ * page, never full-bleed inversions.
+ * z-index scale: nav 40, grain 50.
+ */
+@theme {
+  --color-canvas: #f5f7f7;
+  --color-surface: #ffffff;
+  --color-panel: #ecf1f1;
+  --color-line: #dbe3e4;
+  --color-line-strong: #c4d0d2;
+  --color-ink: #081a2b;
+  --color-ink-2: #2d4154;
+  --color-muted: #566879;
+  --color-teal: #2993a5;
+  --color-teal-deep: #0d6e7f;
+  --color-teal-ink: #0a5866;
+  --color-teal-wash: #e4f2f4;
+  --color-navy: #0a1828;
+  --color-navy-2: #12253a;
+  --color-ok: #1f9d6f;
+  --color-warn: #c27a00;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+
+  --radius-tile: 14px;
+  --radius-card: 24px;
+  --radius-stage: 32px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-roll: cubic-bezier(0.7, 0, 0.2, 1);
+
+  --shadow-soft: 0 1px 2px rgb(8 26 43 / 0.04), 0 8px 24px -12px rgb(8 26 43 / 0.12);
+  --shadow-lift: 0 1px 1px rgb(8 26 43 / 0.04), 0 12px 32px -12px rgb(8 26 43 / 0.18),
+    0 40px 80px -40px rgb(13 110 127 / 0.25);
+
+  --animate-marquee: marquee 48s linear infinite;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(41 147 165 / 0.45); }
+  100% { box-shadow: 0 0 0 10px rgb(41 147 165 / 0); }
+}
+
+@keyframes drift {
+  from { background-position: 0 0; }
+  to { background-position: 24px 24px; }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-teal-wash);
+  color: var(--color-teal-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Blueprint frame: one bordered column with hairline joints (from freefall). */
+.frame {
+  position: relative;
+  border-inline: 1px solid var(--color-line);
+}
+.frame-joint {
+  position: relative;
+  border-top: 1px solid var(--color-line);
+}
+.frame-joint::before,
+.frame-joint::after {
+  content: "";
+  position: absolute;
+  top: -4.5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--color-canvas);
+  border: 1px solid var(--color-line-strong);
+}
+.frame-joint::before { left: -4.5px; }
+.frame-joint::after { right: -4.5px; }
+
+/* Faded dot grid used as a surface texture (from looot). */
+.dot-grid {
+  background-image: radial-gradient(rgb(8 26 43 / 0.13) 1px, transparent 1.2px);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 78%);
+}
+
+/* Giant dotted wordmark in the footer. */
+.dotted-word {
+  background-image: radial-gradient(rgb(41 147 165 / 0.55) 1.6px, transparent 1.8px);
+  background-size: 7px 7px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dotted-word { animation: drift 6s linear infinite; }
+}
+
+/* Fixed grain: on a pointer-events-none fixed layer only, never on scrolling content. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.pulse-ring { animation: pulse-ring 1.4s var(--ease-out-expo) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass { backdrop-filter: none !important; background: var(--color-surface) !important; }
+}
